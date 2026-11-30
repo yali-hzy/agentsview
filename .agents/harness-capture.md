@@ -1,7 +1,7 @@
 # 本机会话导出器开发指南
 
 组员从 fork 根目录运行以下命令即可确认手上的代码。课程功能从
-AgentsView `v0.48.0` 分出，开发分支为 `feat/local-harness-capture`。
+AgentsView `v0.48.0` 分出，开发分支为 `harness-capture`。
 
 ```sh
 git status --short --branch

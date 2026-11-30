@@ -36,7 +36,7 @@ read -r key
 
 ### 1. 准备程序
 
-从本 fork 的 `feat/local-harness-capture` 分支构建，或使用组员提供的该分支可执行文件。用 `discover --help` 检查是否有课程导出命令。Windows 已有 exe 时可直接执行；从源码开始的组员可在 WSL、Linux 或 macOS 的仓库目录执行：
+从本 fork 的 `harness-capture` 分支构建，或使用组员提供的该分支可执行文件。用 `discover --help` 检查是否有课程导出命令。Windows 已有 exe 时可直接执行；从源码开始的组员可在 WSL、Linux 或 macOS 的仓库目录执行：
 
 ```sh
 make build DISTRIBUTION=track3
