@@ -4,7 +4,7 @@
 
 ## TL;DR：导出一条会话
 
-登录 GitHub，打开 [Harness Capture Packages](https://github.com/yali-hzy/agentsview/actions/workflows/harness-capture-packages.yml?query=branch%3Aharness-capture)，进入 `harness-capture` 分支最近一次列有所需平台包的运行，从 **Artifacts** 下载。每个上传的包都已通过对应平台的测试。
+登录 GitHub，打开 [Harness Capture Packages](https://github.com/yali-hzy/agentsview/actions/workflows/harness-capture-packages.yml?query=branch%3Aharness-capture)，进入 `harness-capture` 分支最近一次成功且包含下表五个包的运行，从 **Artifacts** 下载与你的系统和 CPU 对应的包。每个包都已通过对应平台的测试。
 
 | 系统 | Artifact 名称 |
 | --- | --- |
@@ -48,7 +48,7 @@ read -r key
 
 日常使用可直接下载 TL;DR 中的 Actions 包。平台包旁的 `SHA256SUMS.txt` 可用于核对下载内容。新打包产物保留 14 天。Linux 和 WSL 包在 Ubuntu 22.04 上构建并使用 glibc。macOS 包在原生运行器上测试，未做 Apple 公证。
 
-需要重新打包时，有写权限的组员可以在 **Harness Capture Packages** 页面点击 **Run workflow**，选择 `harness-capture` 分支和目标系统，默认打包全部平台。日常推送和 PR 不触发五平台打包；同一分支重复启动时，较新的运行会取消较旧的运行。
+需要重新打包时，有写权限的组员可以在 **Harness Capture Packages** 页面点击 **Run workflow**，选择 `harness-capture` 分支。一次运行生成全部五个平台包，统一出现在该次运行的 **Artifacts** 中。日常推送和 PR 不触发打包。同一分支重复启动时，较新的运行会取消较旧的运行。
 
 如果要开发或本地构建，在本 fork 的 `harness-capture` 分支操作。WSL、Linux 或 macOS 用户可以从仓库目录执行：
 
