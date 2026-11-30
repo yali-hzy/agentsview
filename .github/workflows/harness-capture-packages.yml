@@ -2,8 +2,10 @@ name: Harness Capture Packages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [harness-capture]
+
+concurrency:
+  group: harness-capture-packages-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -82,5 +84,5 @@ jobs:
           name: agentsview-harness-capture-${{ matrix.platform }}
           path: dist/harness-capture/*
           compression-level: 0
-          retention-days: 30
+          retention-days: 14
           if-no-files-found: error

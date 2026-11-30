@@ -46,6 +46,7 @@ permissions:
 
 jobs:
   test-cjk-fts:
+    if: github.event.repository.fork == false
     name: Go Test (CJK FTS sidecar)
     runs-on: ubuntu-latest
     timeout-minutes: 25

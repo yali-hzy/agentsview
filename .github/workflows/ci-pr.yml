@@ -10,13 +10,14 @@ permissions: read-all
 
 jobs:
   run:
+    if: github.event.repository.fork == false
     cache-mode: read
     uses: ./.github/workflows/ci.yml
 
   gate:
     name: CI gate
     needs: run
-    if: always()
+    if: always() && github.event.repository.fork == false
     runs-on: namespace-profile-linux-1cpu
     steps:
       - name: Require successful CI

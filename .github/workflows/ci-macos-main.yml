@@ -46,6 +46,7 @@ concurrency:
 # Timeout p99 measurements: https://github.com/kenn-io/agentsview/pull/2547
 jobs:
   test-macos-fsevents:
+    if: github.event.repository.fork == false
     name: Go Test (macOS FSEvents)
     runs-on: macos-latest
     timeout-minutes: 32
