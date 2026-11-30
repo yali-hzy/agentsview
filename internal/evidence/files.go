@@ -194,6 +194,25 @@ func logCandidates(ctx context.Context, h, path string) ([]Candidate, error) {
 	return out, issue
 }
 
+// resolvedRoot keeps a readable root when Windows allows traversal through
+// a redirected ancestor but refuses to canonicalize that ancestor.
+func resolvedRoot(abs, resolved string, resolveErr error) (string, error) {
+	if resolveErr == nil {
+		return resolved, nil
+	}
+	info, err := os.Lstat(abs)
+	if os.IsNotExist(err) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return "", resolveErr
+	}
+	return abs, nil
+}
+
 func Discover(ctx context.Context, sources []Source) (Discovery, error) {
 	out := Discovery{Sessions: []Candidate{}, Diagnostics: []Diagnostic{}}
 	groups := map[string]Candidate{}
@@ -225,12 +244,13 @@ func Discover(ctx context.Context, sources []Source) (Discovery, error) {
 			if err != nil {
 				return out, err
 			}
-			abs, err = filepath.EvalSymlinks(abs)
-			if os.IsNotExist(err) {
-				continue
-			}
+			resolved, resolveErr := filepath.EvalSymlinks(abs)
+			abs, err = resolvedRoot(abs, resolved, resolveErr)
 			if err != nil {
 				out.Diagnostics = append(out.Diagnostics, Diagnostic{root, err.Error()})
+				continue
+			}
+			if abs == "" {
 				continue
 			}
 			err = filepath.WalkDir(abs, func(path string, d fs.DirEntry, walkErr error) error {

@@ -37,6 +37,32 @@ func single(t *testing.T, h, root string) Candidate {
 	require.Len(t, d.Sessions, 1, "%v", d.Diagnostics)
 	return d.Sessions[0]
 }
+func TestReadableRootWithUnresolvableAncestor(t *testing.T) {
+	root := t.TempDir()
+	got, err := resolvedRoot(root, "", os.ErrNotExist)
+	require.NoError(t, err)
+	assert.Equal(t, root, got)
+}
+
+func TestDiscoveryRootLinks(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "sessions")
+	put(t, filepath.Join(root, "demo.jsonl"), []byte("{\"type\":\"session\",\"id\":\"demo\"}\n"))
+	alias := filepath.Join(dir, "alias")
+	if err := os.Symlink(root, alias); err != nil {
+		t.Skipf("creating a directory symlink requires OS support: %v", err)
+	}
+	missing := filepath.Join(dir, "missing")
+	broken := filepath.Join(dir, "broken")
+	require.NoError(t, os.Symlink(missing, broken))
+	result, err := Discover(t.Context(), []Source{{Harness: "pi", Roots: []string{root, alias, missing, broken}}})
+	require.NoError(t, err)
+	require.Len(t, result.Sessions, 1)
+	assert.Equal(t, "demo", result.Sessions[0].ID)
+	require.Len(t, result.Diagnostics, 1)
+	assert.Equal(t, broken, result.Diagnostics[0].Path)
+}
+
 func TestFileEvidence(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "中文", "rollout-test.jsonl")
