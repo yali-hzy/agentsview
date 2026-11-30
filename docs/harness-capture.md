@@ -4,7 +4,7 @@
 
 ## 发现、选择和浏览
 
-从 [README 的 TL;DR](../README.md#tldr导出一条会话) 进入 Actions 下载对应平台包。在平台包的解压目录运行以下 PowerShell 命令。Linux、macOS 和 WSL 将程序名换成 `./agentsview`。
+从 [README 的 TL;DR](../README.md#tldr导出一条会话) 进入 Release 下载对应平台包。在平台包的解压目录运行以下 PowerShell 命令。Linux、macOS 和 WSL 将程序名换成 `./agentsview`。
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)

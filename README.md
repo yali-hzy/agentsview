@@ -4,17 +4,17 @@
 
 ## TL;DR：导出一条会话
 
-登录 GitHub，打开 [Harness Capture Packages](https://github.com/yali-hzy/agentsview/actions/workflows/harness-capture-packages.yml?query=branch%3Aharness-capture)，进入 `harness-capture` 分支最近一次成功且包含下表五个包的运行，从 **Artifacts** 下载与你的系统和 CPU 对应的包。每个包都已通过对应平台的测试。
+打开 [Harness Capture 最新 Release](https://github.com/yali-hzy/agentsview/releases/latest)，从 **Assets** 下载与你的系统和 CPU 对应的文件。五个平台包由同一次 Actions 运行构建和测试。
 
-| 系统 | Artifact 名称 |
+| 系统 | 下载文件 |
 | --- | --- |
-| Windows x64 | `agentsview-harness-capture-windows-x64` |
-| Linux / WSL x86_64 | `agentsview-harness-capture-linux-x64` |
-| Linux / WSL ARM64 | `agentsview-harness-capture-linux-arm64` |
-| macOS Intel | `agentsview-harness-capture-macos-x64` |
-| macOS Apple 芯片 | `agentsview-harness-capture-macos-arm64` |
+| Windows x64 | `agentsview-harness-capture-windows-x64.zip` |
+| Linux / WSL x86_64 | `agentsview-harness-capture-linux-x64.tar.gz` |
+| Linux / WSL ARM64 | `agentsview-harness-capture-linux-arm64.tar.gz` |
+| macOS Intel | `agentsview-harness-capture-macos-x64.tar.gz` |
+| macOS Apple 芯片 | `agentsview-harness-capture-macos-arm64.tar.gz` |
 
-解开 Actions 下载的外层 ZIP，再解开里面的平台包。解压后直接运行，无需克隆仓库或安装编译工具。先用 `discover` 找到目标会话，复制那条记录里的完整 **`Key`**。
+解压下载的文件后即可运行，无需克隆仓库或安装编译工具。先用 `discover` 找到目标会话，复制那条记录里的完整 **`Key`**。
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -46,9 +46,9 @@ read -r key
 
 ### 1. 准备程序
 
-日常使用可直接下载 TL;DR 中的 Actions 包。平台包旁的 `SHA256SUMS.txt` 可用于核对下载内容。新打包产物保留 14 天。Linux 和 WSL 包在 Ubuntu 22.04 上构建并使用 glibc。macOS 包在原生运行器上测试，未做 Apple 公证。
+Release 中的 `SHA256SUMS.txt` 可用于核对下载内容。Linux 和 WSL 包在 Ubuntu 22.04 上构建并使用 glibc。macOS 包在原生运行器上测试，未做 Apple 公证。
 
-需要重新打包时，有写权限的组员可以在 **Harness Capture Packages** 页面点击 **Run workflow**，选择 `harness-capture` 分支。一次运行生成全部五个平台包，统一出现在该次运行的 **Artifacts** 中。日常推送和 PR 不触发打包。同一分支重复启动时，较新的运行会取消较旧的运行。
+维护者需要重新打包时，打开 [Harness Capture Packages](https://github.com/yali-hzy/agentsview/actions/workflows/harness-capture-packages.yml)，点击 **Run workflow** 并选择 `harness-capture` 分支。一次运行生成全部五个平台包，**Artifacts** 保留 14 天。日常推送和 PR 不触发打包。同一分支重复启动时，较新的运行会取消较旧的运行。
 
 如果要开发或本地构建，在本 fork 的 `harness-capture` 分支操作。WSL、Linux 或 macOS 用户可以从仓库目录执行：
 
