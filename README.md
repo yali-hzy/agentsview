@@ -7,6 +7,7 @@
 在本分支的仓库根目录运行。Windows 示例使用已构建的 `bin\agentsview.exe`。先运行 `discover`，根据 `Harness`、`Project` 和 `ID` 找到目标，复制同一条记录里的完整 **`Key`**。
 
 ```powershell
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $av = '.\bin\agentsview.exe'
 & $av discover
 $key = Read-Host '粘贴选中的 Key'
@@ -47,6 +48,7 @@ make build DISTRIBUTION=track3
 即使电脑上没有安装任何 harness，也可以用仓库内的 Pi 测试样例熟悉流程。下面的 PowerShell 命令只扫描该样例目录，把快照存入用户临时目录。变量 `$key` 用于选择**会话**，`$snapshot` 是这次导出返回的**快照 ID**。
 
 ```powershell
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $av = '.\bin\agentsview.exe'
 $root = 'pi=internal/parser/testdata/data-version-corpus/pi'
 $data = Join-Path ([IO.Path]::GetTempPath()) 'agentsview-pi-demo'
@@ -97,6 +99,8 @@ macOS 用 `darwin`，WSL 用 `linux`。六种来源的配置名为 `codex`、`pi
 把 `KEY`、`SNAPSHOT`、`N` 换成实际值。`N` 取自事件的 `Record` 字段，从 0 开始；文件记录的 `Line` 则从 1 开始。文件原件可在网页中下载。SQLite 来源可查看选中会话的表、行键、列值和存储类型。要判断一次 patch 的结果，应沿工具调用查看返回或变更阶段；只有调用时，结果显示为未知。
 
 ### 5. 常见问题
+
+- **中文路径乱码，或 `ConvertFrom-Json` 报“应为 ‘:’ 或 ‘}’”。** 导出器输出 UTF-8。Windows PowerShell 中先运行 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`，再重新执行整个 `discover | ConvertFrom-Json` 管道。已读进变量的乱码需要重新读取。
 
 - **发现列表为空。** 先确认该 harness 在本机已保存会话，再用 `--root` 指向实际目录。缺失目录自动跳过；读到了文件但无法解析时，查看 `discover` 输出里的 `Diagnostics`。
 - **发现了会话，采集却提示找不到。** 复制完整 `Key`，沿用发现时的 `--root` 和 `--data-dir`。源文件已移动时，重新运行 `discover` 获取当前 Key。

@@ -7,6 +7,7 @@
 Windows 在 fork 根目录运行以下 PowerShell 命令。Linux、macOS 和 WSL 可按上游 Makefile 运行 `make build DISTRIBUTION=track3`，将命令中的程序名换成 `./agentsview`。构建依赖版本见根目录的 `go.mod` 和 `frontend/package.json`。
 
 ```powershell
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $av = '.\bin\agentsview.exe'
 & $av discover
 & $av capture <选中的Key>
