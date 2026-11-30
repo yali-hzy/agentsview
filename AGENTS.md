@@ -12,6 +12,10 @@
 
 ## Task Routes
 
+For the course fork's local harness discovery, capture, and evidence viewer,
+start with the [课程分支开发指南](.agents/harness-capture.md), then follow the
+applicable upstream guides below.
+
 | Task or path                                                                    | Read before editing                  |
 | ------------------------------------------------------------------------------- | ------------------------------------ |
 | Features, bug fixes, tests, or test helpers                                     | `docs/agents/testing.md`             |
