@@ -1,7 +1,113 @@
 # agentsview
 
-本地课程 fork 基于 AgentsView v0.48.0，提供六种 harness 的选择性会话导出。
-使用方式、配置和验证范围见[本机会话导出指南](docs/harness-capture.md)。
+本课程 fork 基于 AgentsView v0.48.0。每位组员在自己的电脑上选取并保存会话，支持 Codex、Pi、Hermes Agent、OpenCode、DeepSeek Harness（dsh）和 Antigravity。只用其中一种也可以。
+
+## TL;DR：导出一条会话
+
+在本分支的仓库根目录运行。Windows 示例使用已构建的 `bin\agentsview.exe`。先运行 `discover`，根据 `Harness`、`Project` 和 `ID` 找到目标，复制同一条记录里的完整 **`Key`**。
+
+```powershell
+$av = '.\bin\agentsview.exe'
+& $av discover
+$key = Read-Host '粘贴选中的 Key'
+& $av capture $key
+& $av capture serve
+```
+
+macOS、Linux 和 WSL 使用本分支构建出的 `./agentsview`：
+
+```sh
+./agentsview discover
+printf '粘贴选中的 Key: '
+read -r key
+./agentsview capture "$key"
+./agentsview capture serve
+```
+
+打开终端打印的 `http://127.0.0.1:端口/captures`，点击会话即可查看事件与原始记录。按 Ctrl+C 关闭网页服务，已导出的快照仍保存在本机。
+
+## 详细操作手册
+
+<details>
+<summary>展开查看构建、试用、配置路径、查原文及常见问题</summary>
+
+### 1. 准备程序
+
+从本 fork 的 `feat/local-harness-capture` 分支构建，或使用组员提供的该分支可执行文件。用 `discover --help` 检查是否有课程导出命令。Windows 已有 exe 时可直接执行；从源码开始的组员可在 WSL、Linux 或 macOS 的仓库目录执行：
+
+```sh
+make build DISTRIBUTION=track3
+./agentsview discover --help
+```
+
+构建需要 Git、Make、Go 1.27.4+、C 编译器（启用 CGO）、Node.js 24.22.1+ 和 npm。WSL 构建的程序在 WSL 内运行，Windows 盘符在其中写成 `/mnt/c/...` 或 `/mnt/d/...`。
+
+### 2. 用仓库自带样例走一遍
+
+即使电脑上没有安装任何 harness，也可以用仓库内的 Pi 测试样例熟悉流程。下面的 PowerShell 命令只扫描该样例目录，把快照存入用户临时目录。变量 `$key` 用于选择**会话**，`$snapshot` 是这次导出返回的**快照 ID**。
+
+```powershell
+$av = '.\bin\agentsview.exe'
+$root = 'pi=internal/parser/testdata/data-version-corpus/pi'
+$data = Join-Path ([IO.Path]::GetTempPath()) 'agentsview-pi-demo'
+$found = & $av discover --root $root --data-dir $data | ConvertFrom-Json
+$key = $found.Sessions[0].Key
+$snapshot = & $av capture $key --root $root --data-dir $data
+& $av capture show $snapshot --record 0 --data-dir $data
+& $av capture list --session $key --data-dir $data
+& $av capture serve --data-dir $data
+```
+
+第一个查看命令会列出源文件路径、物理行号和原始会话头。样例包含一条故意损坏的行，网页显示“部分”是预期结果。改为导出自己的会话时，按 TL;DR 操作，或把 `--root` 换成自己的目录；有多条会话时按发现结果手动选择。
+
+### 3. 配置输入路径和本地档案
+
+| 需要做什么 | 设置方式 |
+| --- | --- |
+| 临时扫描某个目录 | 在 `discover` 和 `capture` 上都加 `--root 'pi=D:\AgentData\pi\sessions'`。可以重复传入以扫描多个根目录。 |
+| 长期使用自定义目录 | 在数据目录的 `config.toml` 中配置各系统的根目录，见下例。 |
+| 指定快照保存到哪里 | 给本次流程的每条命令加相同的 `--data-dir`，或在当前终端设置 `AGENTSVIEW_DATA_DIR`。 |
+
+默认数据目录是用户主目录下的 `.agentsview`。配置文件位于 `config.toml`，快照数据库位于 `evidence/captures.sqlite`，两者都相对于该数据目录。配置示例：
+
+```toml
+[evidence.roots.windows]
+codex = ['D:\AgentData\codex\sessions', 'D:\AgentData\codex\archived_sessions']
+pi = ['D:\AgentData\pi\sessions']
+
+[evidence.roots.linux]
+pi = ['/mnt/d/AgentData/pi/sessions']
+
+[evidence.patterns]
+opencode = ['opencode.db', 'opencode-*.db']
+```
+
+macOS 用 `darwin`，WSL 用 `linux`。六种来源的配置名为 `codex`、`pi`、`hermes`、`opencode`、`dsh`、`antigravity`。只配置需要覆盖的来源即可。
+
+### 4. 查询快照、核对原文
+
+| 想查看的内容 | 命令（在程序名后输入） |
+| --- | --- |
+| 本机已导出的会话 | `capture list` |
+| 包含某段文本的 Codex 快照 | `capture list --harness codex --query apply_patch` |
+| 某个会话的所有快照 | `capture list --session KEY` |
+| 一次导出的事件及其来源 | `capture show SNAPSHOT` |
+| 某个事件对应的原始记录 | `capture show SNAPSHOT --record N` |
+
+把 `KEY`、`SNAPSHOT`、`N` 换成实际值。`N` 取自事件的 `Record` 字段，从 0 开始；文件记录的 `Line` 则从 1 开始。文件原件可在网页中下载。SQLite 来源可查看选中会话的表、行键、列值和存储类型。要判断一次 patch 的结果，应沿工具调用查看返回或变更阶段；只有调用时，结果显示为未知。
+
+### 5. 常见问题
+
+- **发现列表为空。** 先确认该 harness 在本机已保存会话，再用 `--root` 指向实际目录。缺失目录自动跳过；读到了文件但无法解析时，查看 `discover` 输出里的 `Diagnostics`。
+- **发现了会话，采集却提示找不到。** 复制完整 `Key`，沿用发现时的 `--root` 和 `--data-dir`。源文件已移动时，重新运行 `discover` 获取当前 Key。
+- **导出后网页列表为空。** 对同一数据目录运行 `capture list`，再用 `capture serve` 打开导出浏览页。终端关闭后可重新启动服务。
+- **重复导出或发现坏行。** 内容相同会复用快照；内容变化会生成新快照。坏行的来源与位置可在诊断中查看，已解析的记录仍可回查。
+
+各 harness 的格式覆盖、原始数据保留规则和测试样例见[本机会话导出指南](docs/harness-capture.md)。
+
+</details>
+
+## Upstream AgentsView
 
 Browse, search, and track costs across your AI coding agents. Your session
 archive stays on your machine unless you choose a feature that shares it.
