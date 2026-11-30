@@ -1,0 +1,33 @@
+name: Harness capture
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'internal/evidence/**'
+      - 'internal/parser/evidence_dsh.go'
+      - 'cmd/agentsview/evidence*.go'
+      - 'cmd/agentsview/capture.go'
+      - '.github/workflows/harness-capture.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Verify adapters and the local CLI and HTTP workflow
+        shell: bash
+        env:
+          CGO_ENABLED: '1'
+        run: |
+          make pricing-snapshot
+          export CGO_CFLAGS="-O2 -g -I$(pwd)/.sqlite-include"
+          go test -tags fts5 ./internal/evidence
+          go test -tags fts5 ./cmd/agentsview -run '^TestSelectedCaptureWorkflow$'
