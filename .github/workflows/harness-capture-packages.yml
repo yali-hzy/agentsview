@@ -1,0 +1,86 @@
+name: Harness Capture Packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [harness-capture]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24.22.1'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: make frontend
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: harness-capture-frontend-build
+          path: internal/web/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  package:
+    needs: frontend
+    name: Package ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: windows-x64, runner: windows-latest, os: windows, arch: amd64}
+          - {platform: linux-x64, runner: ubuntu-22.04, os: linux, arch: amd64}
+          - {platform: linux-arm64, runner: ubuntu-22.04-arm, os: linux, arch: arm64}
+          - {platform: macos-x64, runner: macos-15-intel, os: darwin, arch: amd64}
+          - {platform: macos-arm64, runner: macos-15, os: darwin, arch: arm64}
+    env:
+      CGO_ENABLED: '1'
+      GOFLAGS: -trimpath
+      PLATFORM: ${{ matrix.platform }}
+      TARGET_OS: ${{ matrix.os }}
+      TARGET_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/windows-go-paths
+        if: runner.os == 'Windows'
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: harness-capture-frontend-build
+          path: internal/web/dist
+      - uses: msys2/setup-msys2@v2.33.0
+        if: runner.os == 'Windows'
+        with:
+          msystem: MINGW64
+          update: false
+          install: mingw-w64-x86_64-gcc
+          path-type: inherit
+      - name: Add Windows compiler to PATH
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: cygpath -w /mingw64/bin >> "$GITHUB_PATH"
+      - name: Build and test platform package
+        shell: pwsh
+        run: ./scripts/package-harness-capture.ps1
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: agentsview-harness-capture-${{ matrix.platform }}
+          path: dist/harness-capture/*
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
