@@ -23,22 +23,29 @@ type captureRunFlags struct {
 }
 
 func newCaptureCommand() *cobra.Command {
+	session := newCaptureSessionCommand()
 	cmd := &cobra.Command{
-		Use:   "capture",
-		Short: "Capture one non-interactive agent execution",
-		Long: "Capture one non-interactive Claude or Codex execution and produce a recoverable usage result. " +
-			"run launches the exact producer command after --; report recovers or replays its capture.",
+		Use:   "capture [KEY...]",
+		Short: "Capture selected local sessions or one non-interactive execution",
+		Long: "Pass keys from discover to preserve their native records. Use list, show, or serve to browse captures. " +
+			"run launches a non-interactive producer; report recovers its usage result.",
 		Example: "  agentsview capture run --help\n" +
 			"  agentsview capture report --help",
 		GroupID:      groupUsage,
 		SilenceUsage: true,
-		Args:         cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		Args:         cobra.ArbitraryArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if len(args) > 0 {
+				return session.RunE(cmd, args)
+			}
 			return cmd.Help()
 		},
 	}
 	cmd.AddCommand(newCaptureRunCommand())
 	cmd.AddCommand(newCaptureReportCommand())
+	cmd.Flags().AddFlagSet(session.Flags())
+	cmd.AddCommand(session)
+	cmd.AddCommand(captureBrowseCommands()...)
 	return cmd
 }
 

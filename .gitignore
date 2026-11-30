@@ -91,3 +91,4 @@ graphify-out/
 
 # gotestsum JSON events and rerun reports written by CI test targets
 /gotestsum/
+/bin/agentsview.exe
