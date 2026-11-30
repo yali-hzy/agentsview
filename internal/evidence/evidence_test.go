@@ -89,8 +89,13 @@ func TestFileEvidence(t *testing.T) {
 	assert.Equal(t, 1, count(s, "tool_result"))
 	require.Len(t, s.Diagnostics, 1)
 	assert.Contains(t, s.Diagnostics[0].Reason, "line 9")
+	fixtureInfo, err := os.Stat(p)
+	require.NoError(t, err)
+	sourceInfo, err := os.Stat(c.Source)
+	require.NoError(t, err)
+	require.True(t, os.SameFile(fixtureInfo, sourceInfo))
 	for _, ev := range s.Events {
-		assert.Equal(t, p, s.Records[ev.Record].Source)
+		assert.Equal(t, c.Source, s.Records[ev.Record].Source)
 	}
 	assert.Equal(t, "failed", s.Events[3].Payload.(ToolResult).Status)
 	assert.Equal(t, []int{2}, s.Events[1].AlsoRecorded)
