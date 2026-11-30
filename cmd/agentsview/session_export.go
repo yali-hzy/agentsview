@@ -16,6 +16,7 @@ import (
 	"github.com/spf13/cobra"
 	"go.kenn.io/agentsview/internal/config"
 	"go.kenn.io/agentsview/internal/db"
+	"go.kenn.io/agentsview/internal/evidence"
 	"go.kenn.io/agentsview/internal/parser"
 	"go.kenn.io/agentsview/internal/secrets"
 )
@@ -171,6 +172,13 @@ func writeSessionSource(
 		return err
 	}
 	switch session.Agent {
+	case string(parser.AgentOpenCode):
+		if path, native, ok := parser.ParseOpenCodeSQLiteVirtualPath(storedPath); ok {
+			if native == "" || (session.SourceSessionID != "" && native != session.SourceSessionID) {
+				return fmt.Errorf("inconsistent OpenCode session identity: %s", id)
+			}
+			return evidence.WriteOpenCode(ctx, out, path, native)
+		}
 	case string(parser.AgentWindsurf):
 		if dbPath, sessionID, ok := parser.SplitWindsurfVirtualPath(storedPath); ok {
 			err := parser.WriteWindsurfSessionJSON(
