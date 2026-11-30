@@ -210,7 +210,7 @@ func resolvedRoot(abs, resolved string, resolveErr error) (string, error) {
 	if info.Mode()&os.ModeSymlink != 0 {
 		return "", resolveErr
 	}
-	return abs, nil
+	return readableRootPath(abs, info), nil
 }
 
 func Discover(ctx context.Context, sources []Source) (Discovery, error) {

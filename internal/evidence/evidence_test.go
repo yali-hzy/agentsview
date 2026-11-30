@@ -41,7 +41,11 @@ func TestReadableRootWithUnresolvableAncestor(t *testing.T) {
 	root := t.TempDir()
 	got, err := resolvedRoot(root, "", os.ErrNotExist)
 	require.NoError(t, err)
-	assert.Equal(t, root, got)
+	original, err := os.Stat(root)
+	require.NoError(t, err)
+	resolved, err := os.Stat(got)
+	require.NoError(t, err)
+	assert.True(t, os.SameFile(original, resolved))
 }
 
 func TestDiscoveryRootLinks(t *testing.T) {
