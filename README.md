@@ -1,5 +1,8 @@
 # agentsview
 
+本地课程 fork 基于 AgentsView v0.48.0，提供六种 harness 的选择性会话导出。
+使用方式、配置和验证范围见[本机会话导出指南](docs/harness-capture.md)。
+
 Browse, search, and track costs across your AI coding agents. Your session
 archive stays on your machine unless you choose a feature that shares it.
 
