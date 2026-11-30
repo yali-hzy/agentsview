@@ -25,7 +25,9 @@ read -r key
 ./agentsview capture serve
 ```
 
-打开终端打印的 `http://127.0.0.1:端口/captures`，点击会话即可查看事件与原始记录。按 Ctrl+C 关闭网页服务，已导出的快照仍保存在本机。
+**保存位置**：`discover` 只列出会话。`capture` 成功后会打印快照 ID，并将快照写入本机的 SQLite 文件。Windows 默认保存在 `$HOME\.agentsview\evidence\captures.sqlite`，macOS、Linux 和 WSL 默认保存在 `~/.agentsview/evidence/captures.sqlite`。若指定了 `--data-dir` 或设置了 `AGENTSVIEW_DATA_DIR`，文件位于所选目录下的 `evidence/captures.sqlite`。
+
+**下次查看**：打开 `capture serve` 打印的本机地址即可浏览。关闭网页或终端后快照仍会保留。从仓库根目录重新运行 `.\bin\agentsview.exe capture list` 可列出已保存的会话，运行 `.\bin\agentsview.exe capture serve` 可重新打开浏览服务。macOS、Linux 和 WSL 将程序名换成 `./agentsview`。若保存时指定了数据目录，查看时也使用同一目录。
 
 ## 详细操作手册
 
