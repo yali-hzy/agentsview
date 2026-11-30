@@ -4,7 +4,17 @@
 
 ## TL;DR：导出一条会话
 
-在本分支的仓库根目录运行。Windows 示例使用已构建的 `bin\agentsview.exe`。先运行 `discover`，根据 `Harness`、`Project` 和 `ID` 找到目标，复制同一条记录里的完整 **`Key`**。
+登录 GitHub，打开 [Harness Capture Packages](https://github.com/yali-hzy/agentsview/actions/workflows/harness-capture-packages.yml?query=branch%3Aharness-capture)，进入 `harness-capture` 分支最近一次成功的运行，从 **Artifacts** 下载与你的系统和 CPU 对应的包。
+
+| 系统 | Artifact 名称 |
+| --- | --- |
+| Windows x64 | `agentsview-harness-capture-windows-x64` |
+| Linux / WSL x86_64 | `agentsview-harness-capture-linux-x64` |
+| Linux / WSL ARM64 | `agentsview-harness-capture-linux-arm64` |
+| macOS Intel | `agentsview-harness-capture-macos-x64` |
+| macOS Apple 芯片 | `agentsview-harness-capture-macos-arm64` |
+
+解开 Actions 下载的外层 ZIP，再解开里面的平台包。解压后直接运行，无需克隆仓库或安装编译工具。先用 `discover` 找到目标会话，复制那条记录里的完整 **`Key`**。
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -15,7 +25,7 @@ $key = Read-Host '粘贴选中的 Key'
 & $av capture serve
 ```
 
-macOS、Linux 和 WSL 使用本分支构建出的 `./agentsview`：
+macOS、Linux 和 WSL 在平台包的解压目录运行。WSL 用户在对应的 Linux 发行版里运行：
 
 ```sh
 ./agentsview discover
@@ -27,7 +37,7 @@ read -r key
 
 **保存位置**：`discover` 只列出会话。`capture` 成功后会打印快照 ID，并将快照写入本机的 SQLite 文件。Windows 默认保存在 `$HOME\.agentsview\evidence\captures.sqlite`，macOS、Linux 和 WSL 默认保存在 `~/.agentsview/evidence/captures.sqlite`。若指定了 `--data-dir` 或设置了 `AGENTSVIEW_DATA_DIR`，文件位于所选目录下的 `evidence/captures.sqlite`。
 
-**下次查看**：打开 `capture serve` 打印的本机地址即可浏览。关闭网页或终端后快照仍会保留。从仓库根目录重新运行 `.\bin\agentsview.exe capture list` 可列出已保存的会话，运行 `.\bin\agentsview.exe capture serve` 可重新打开浏览服务。macOS、Linux 和 WSL 将程序名换成 `./agentsview`。若保存时指定了数据目录，查看时也使用同一目录。
+**下次查看**：打开 `capture serve` 打印的本机地址即可浏览。关闭网页或终端后快照仍会保留。再次运行 `.\bin\agentsview.exe capture list` 可列出已保存的会话，运行 `.\bin\agentsview.exe capture serve` 可重新打开浏览服务。macOS、Linux 和 WSL 将程序名换成 `./agentsview`。若保存时指定了数据目录，查看时也使用同一目录。
 
 ## 详细操作手册
 
@@ -36,7 +46,9 @@ read -r key
 
 ### 1. 准备程序
 
-从本 fork 的 `harness-capture` 分支构建，或使用组员提供的该分支可执行文件。用 `discover --help` 检查是否有课程导出命令。Windows 已有 exe 时可直接执行；从源码开始的组员可在 WSL、Linux 或 macOS 的仓库目录执行：
+日常使用可直接下载 TL;DR 中的 Actions 包。平台包旁的 `SHA256SUMS.txt` 可用于核对下载内容。产物保留 30 天。Linux 和 WSL 包在 Ubuntu 22.04 上构建并使用 glibc。macOS 包在原生运行器上测试，未做 Apple 公证。
+
+如果要开发或本地构建，在本 fork 的 `harness-capture` 分支操作。WSL、Linux 或 macOS 用户可以从仓库目录执行：
 
 ```sh
 make build DISTRIBUTION=track3
@@ -47,7 +59,7 @@ make build DISTRIBUTION=track3
 
 ### 2. 用仓库自带样例走一遍
 
-即使电脑上没有安装任何 harness，也可以用仓库内的 Pi 测试样例熟悉流程。下面的 PowerShell 命令只扫描该样例目录，把快照存入用户临时目录。变量 `$key` 用于选择**会话**，`$snapshot` 是这次导出返回的**快照 ID**。
+本节从源码仓库根目录运行。先将 Windows 平台包解压到此目录，或将下例的 `$av` 指向已解压的 exe。即使电脑上没有安装任何 harness，也可以用仓库内的 Pi 样例熟悉流程。结果存入用户临时目录。变量 `$key` 用于选择**会话**，`$snapshot` 是导出返回的**快照 ID**。
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)

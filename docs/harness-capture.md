@@ -4,7 +4,7 @@
 
 ## 发现、选择和浏览
 
-Windows 在 fork 根目录运行以下 PowerShell 命令。Linux、macOS 和 WSL 可按上游 Makefile 运行 `make build DISTRIBUTION=track3`，将命令中的程序名换成 `./agentsview`。构建依赖版本见根目录的 `go.mod` 和 `frontend/package.json`。
+从 [README 的 TL;DR](../README.md#tldr导出一条会话) 进入 Actions 下载对应平台包。在平台包的解压目录运行以下 PowerShell 命令。Linux、macOS 和 WSL 将程序名换成 `./agentsview`。
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
