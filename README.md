@@ -114,6 +114,8 @@ macOS 用 `darwin`，WSL 用 `linux`。六种来源的配置名为 `codex`、`pi
 
 把 `KEY`、`SNAPSHOT`、`N` 换成实际值。`N` 取自事件的 `Record` 字段，从 0 开始；文件记录的 `Line` 则从 1 开始。文件原件可在网页中下载。SQLite 来源可查看选中会话的表、行键、列值和存储类型。要判断一次 patch 的结果，应沿工具调用查看返回或变更阶段；只有调用时，结果显示为未知。
 
+要用 SQL 分析会话，可只读打开 `captures.sqlite`。表结构、每个会话的最新快照、事件回查和文件原件查询见[直接读取 SQLite](docs/harness-capture.md#直接读取-sqlite)。
+
 ### 5. 常见问题
 
 - **中文路径乱码，或 `ConvertFrom-Json` 报“应为 ‘:’ 或 ‘}’”。** 导出器输出 UTF-8。Windows PowerShell 中先运行 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`，再重新执行整个 `discover | ConvertFrom-Json` 管道。已读进变量的乱码需要重新读取。

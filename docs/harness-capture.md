@@ -54,6 +54,63 @@ opencode = ["opencode.db", "opencode-*.db"]
 - 各种事件共享会话、顺序、原生类型、时间和源记录引用，载荷使用独立 Go 类型。补丁正文可能是消息内容、工具输入或来源报告的变更。执行状态来自来源；仅有请求时保留「结果未知」。Pi 的 `Node` 与 `Parent` 保留分支关系。
 - dsh 的明文及 Zstandard 多代原件均保留，默认展示最高可读完整代际。Antigravity 同目录两种 transcript 均保留，优先展示可读完整版。只有私有存档时列出诊断。损坏行或不可用代际在快照中标明位置。
 
+## 直接读取 SQLite
+
+成功运行一次 `capture` 后，可用带 JSON 函数的 SQLite 客户端只读打开导出库。使用 `--data-dir` 或 `AGENTSVIEW_DATA_DIR` 时，把下面的 `$HOME/.agentsview` 换成采集时的数据目录。以下命令适用于 PowerShell、macOS、Linux 和 WSL，需要本机已有 `sqlite3` 命令。
+
+```sh
+sqlite3 -readonly "$HOME/.agentsview/evidence/captures.sqlite"
+```
+
+| 位置 | 含义 |
+| --- | --- |
+| `snapshot` | 每行是一个快照。`hash` 是 `capture show` 接受的快照 ID，`session` 是发现时的会话 Key，`native_id` 是 harness 自己的 ID。`activity` 是 Unix 毫秒，`partial = 1` 时可查看清单中的 `Diagnostics`。 |
+| `snapshot.manifest` | UTF-8 JSON，以 BLOB 存储。SQL 中先转成 TEXT，再按大小写读取 `Version`、`Session`、`Events`、`Records`、`Artifacts` 等字段。下面的查询适用于清单版本 1。 |
+| `blob` | `hash` 是文件内容的 SHA-256，对应 `Artifacts[].Hash`，`bytes` 保存实际字节。数据库来源的原始行保存在清单的 `Records` 中。 |
+
+**列出每个会话最近一次导出的快照**，按会话活动时间排序。复制目标行的 `snapshot_id` 供下面两条查询使用。
+
+```sql
+WITH latest AS (SELECT MAX(seq) AS seq FROM snapshot GROUP BY session)
+SELECT s.hash AS snapshot_id, s.session AS session_key, s.harness, s.title,
+       datetime(s.activity / 1000.0, 'unixepoch') AS activity_utc, s.partial
+FROM snapshot AS s JOIN latest USING (seq)
+ORDER BY s.activity DESC, s.seq DESC;
+```
+
+在 sqlite3 提示符中设置参数，将占位符替换为完整 ID。用程序执行 SQL 时，可直接绑定同名字符串参数。
+
+```text
+.parameter init
+.parameter set :snapshot '替换为快照ID'
+```
+
+**从事件回查原始记录**。`Kind` 决定 `Payload` 的结构。`Record` 是当前快照内 `Records` 数组的下标，从 0 开始。有重复表示时，`AlsoRecorded` 给出其他原始记录的下标。文件记录的 `Line` 从 1 开始，数据库记录可读 `Table`、`Key`、`Fields` 和 `StorageClasses`。
+
+```sql
+SELECT json_extract(e.value, '$.Order') AS event_order,
+       json_extract(e.value, '$.Kind') AS kind,
+       json_extract(e.value, '$.Payload') AS payload,
+       json_extract(e.value, '$.Record') AS record_index,
+       json_extract(CAST(s.manifest AS TEXT),
+                    '$.Records[' || json_extract(e.value, '$.Record') || ']') AS native_record
+FROM snapshot AS s, json_each(CAST(s.manifest AS TEXT), '$.Events') AS e
+WHERE s.hash = :snapshot AND e.type = 'object'
+ORDER BY event_order;
+```
+
+**核对文件来源与字节数**。`original` 表示完整原件，`selected-lines` 表示共享文件中选中会话的行。程序需要原始字节时，可把 `length(b.bytes)` 换成 `b.bytes`，作为二进制数据读取。
+
+```sql
+SELECT json_extract(a.value, '$.Path') AS source_path,
+       json_extract(a.value, '$.Format') AS format,
+       b.hash AS sha256, length(b.bytes) AS byte_count
+FROM snapshot AS s
+JOIN json_each(CAST(s.manifest AS TEXT), '$.Artifacts') AS a
+JOIN blob AS b ON b.hash = json_extract(a.value, '$.Hash')
+WHERE s.hash = :snapshot;
+```
+
 ## 验证范围
 
 | Harness | 样例导出 | 原始记录回查 | 组员真机自动发现 |
